@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LandingHeader } from "@/components/landing/LandingHeader";
 import {
   BarChart3,
   Brain,
@@ -11,74 +12,6 @@ import {
   Globe,
   GitFork,
 } from "lucide-react";
-
-// ─── PaySight Logo (reusable on landing page) ────────────────────────────────
-
-function LandingLogo() {
-  return (
-    <div className="flex items-center gap-2.5">
-      <div
-        className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm bg-white text-[#0A0F1E] select-none"
-        aria-hidden="true"
-      >
-        P
-      </div>
-      <span className="font-bold text-lg tracking-tight text-white">
-        PaySight
-      </span>
-      <span className="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1E2D40] text-[#60A5FA] border border-[#1E3A5F]">
-        v2.0
-      </span>
-    </div>
-  );
-}
-
-// ─── Navigation Header ───────────────────────────────────────────────────────
-
-function Header() {
-  return (
-    <header className="sticky top-0 z-50 bg-[#0A0F1E]/90 backdrop-blur-md border-b border-[#1E2D40]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <LandingLogo />
-
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6 text-sm text-[#8B9AB5]">
-          <a
-            href="#features"
-            className="hover:text-white transition-colors"
-          >
-            Features
-          </a>
-          <a
-            href="#how-it-works"
-            className="hover:text-white transition-colors"
-          >
-            How It Works
-          </a>
-          <a href="#about" className="hover:text-white transition-colors">
-            About
-          </a>
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <Link
-            href="/auth/login"
-            className="hidden sm:inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium text-[#8B9AB5] hover:text-white hover:bg-[#1E2D40] transition-all"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/auth/signup"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors shadow-lg shadow-blue-900/30"
-          >
-            Get Started
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </div>
-    </header>
-  );
-}
 
 // ─── Hero Section ────────────────────────────────────────────────────────────
 
@@ -557,7 +490,7 @@ function Footer() {
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#0A0F1E] text-white">
-      <Header />
+      <LandingHeader />
       <main>
         <Hero />
         <FeaturesSection />

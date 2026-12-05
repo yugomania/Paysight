@@ -40,6 +40,10 @@
   --error-border: #FEE2E2;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--bg-main);
   color: var(--text-primary);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -8,23 +9,30 @@ export const metadata: Metadata = {
 
 /**
  * Dashboard layout — server-side auth guard.
- * Any page under /dashboard will be protected here, in addition to the
- * middleware check, ensuring no server component leaks unauthenticated data.
+ * Any page under /dashboard will be protected here, in addition to proxy.ts,
+ * ensuring unauthenticated visitors are returned to the landing page.
  */
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  if (!getSupabaseConfig()) {
+    redirect("/");
+  }
+
+  let user = null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    user = null;
+  }
 
   if (!user) {
-    redirect("/auth/login");
+    redirect("/");
   }
 
   return <>{children}</>;
 }
-

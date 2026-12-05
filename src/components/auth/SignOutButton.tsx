@@ -1,12 +1,12 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
+import { buildApiUrl } from "@/lib/auth/validation";
 import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * Client component sign-out button for use inside the existing Sidebar.
+ * Client component sign-out button for use inside the Sidebar.
  */
 export function SignOutButton() {
   const [loading, setLoading] = useState(false);
@@ -15,10 +15,16 @@ export function SignOutButton() {
   const handleSignOut = async () => {
     if (loading) return;
     setLoading(true);
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/auth/login");
-    router.refresh();
+    try {
+      await fetch(buildApiUrl("/api/auth/logout"), {
+        method: "POST",
+        credentials: "same-origin",
+      });
+    } finally {
+      router.push("/");
+      router.refresh();
+      setLoading(false);
+    }
   };
 
   return (

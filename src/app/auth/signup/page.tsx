@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { buildApiUrl, validateSignUpForm } from "@/lib/auth/validation";
 import { Eye, EyeOff, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
 function PaySightAuthLogo() {
@@ -27,8 +28,9 @@ function PaySightAuthLogo() {
 }
 
 export default function SignUpPage() {
-  const supabase = createClient();
+  const router = useRouter();
 
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -38,24 +40,17 @@ export default function SignUpPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const validate = useCallback((): string | null => {
-    if (!email.trim()) return "Email is required.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-      return "Please enter a valid email address.";
-    if (!password) return "Password is required.";
-    if (password.length < 8)
-      return "Password must be at least 8 characters.";
-    if (password !== confirmPassword)
-      return "Passwords do not match.";
-    return null;
-  }, [email, password, confirmPassword]);
-
   const handleSignUp = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
       if (loading) return;
 
-      const validationError = validate();
+      const validationError = validateSignUpForm(
+        email,
+        password,
+        confirmPassword,
+        name
+      );
       if (validationError) {
         setError(validationError);
         return;
@@ -64,36 +59,41 @@ export default function SignUpPage() {
       setError("");
       setLoading(true);
       try {
-        const { error: authError } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
-          },
+        const res = await fetch(buildApiUrl("/api/auth/signup"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            password,
+            confirmPassword,
+          }),
         });
 
-        if (authError) {
-          if (authError.message.toLowerCase().includes("already registered") ||
-              authError.message.toLowerCase().includes("already exists") ||
-              authError.message.toLowerCase().includes("user already")) {
-            setError(
-              "An account with this email already exists. Please sign in instead."
-            );
-          } else {
-            setError(authError.message);
-          }
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok) {
+          setError(
+            data?.error || "Unable to create your account. Please try again."
+          );
           return;
         }
 
-        // Show email confirmation message (Supabase default behavior)
+        if (data?.sessionActive) {
+          router.push(data.redirectTo || "/dashboard");
+          router.refresh();
+          return;
+        }
+
         setSuccess(true);
       } catch {
-        setError("An unexpected error occurred. Please try again.");
+        setError("Network error while creating your account. Please try again.");
       } finally {
         setLoading(false);
       }
     },
-    [email, password, loading, validate, supabase.auth]
+    [name, email, password, confirmPassword, loading, router]
   );
 
   if (success) {
@@ -149,6 +149,26 @@ export default function SignUpPage() {
           <form onSubmit={handleSignUp} noValidate className="space-y-4">
             <div>
               <label
+                htmlFor="name"
+                className="block text-xs font-medium text-[#8B9AB5] mb-1.5"
+              >
+                Full name
+              </label>
+              <input
+                id="name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={loading}
+                required
+                placeholder="Alex Morgan"
+                className="w-full bg-[#0A0F1E] border border-[#1E2D40] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder:text-[#4A5568] focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-transparent transition-all disabled:opacity-50"
+              />
+            </div>
+
+            <div>
+              <label
                 htmlFor="email"
                 className="block text-xs font-medium text-[#8B9AB5] mb-1.5"
               >
@@ -174,7 +194,7 @@ export default function SignUpPage() {
               >
                 Password{" "}
                 <span className="text-[#4A5568] font-normal">
-                  (min. 8 characters)
+                  (min. 8 chars, letter + number)
                 </span>
               </label>
               <div className="relative">
@@ -281,4 +301,3 @@ export default function SignUpPage() {
     </div>
   );
 }
-
