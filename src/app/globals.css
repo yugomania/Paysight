@@ -112,6 +112,24 @@ body {
   border-radius: 0.75rem;
 }
 
+/* ─── Landing Page FAQ Disclosure & Typography Utilities ─────────────────── */
+
+.landing-root {
+  font-family: var(--font-plus-jakarta), var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.landing-faq-item > summary {
+  list-style: none;
+}
+
+.landing-faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.landing-faq-item[open] .landing-faq-chevron {
+  transform: rotate(180deg);
+}
+
 .ag-theme-quartz .ag-paging-panel {
   border-top: 1px solid #E5E5E5;
   color: #626262;
